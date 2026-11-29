@@ -1,0 +1,24 @@
+{
+  "sender": "example.com",
+  "now": "2026-11-29T00:00:00Z",
+  "launch_windows": [{ "name": "winter launch", "start": "2026-12-08T00:00:00Z", "end": "2026-12-21T00:00:00Z" }],
+  "telemetry": { "old_esp_events": false, "dmarc_rua": false },
+  "old_providers": [
+    { "name": "resend", "suppressions_exported": true, "export_source": "subscriber_export" },
+    { "name": "loops", "suppressions_exported": false }
+  ],
+  "suppressions": { "normalized": false, "imported": false },
+  "postshiba": { "production_approved": false, "clusters_ready": true, "webhook_routed": false },
+  "domains": [
+    { "name": "example.net", "streams": ["transactional", "bulk"], "dmarc_policy": "none", "dmarc_policy_planned": "reject", "new_dkim_bits": 1024, "dkim_import_old_key": true, "rp_collision": true, "tracking_domain_on_old_esp": "links.example.net" }
+  ],
+  "order": { "first": "bulk" },
+  "callers": [
+    { "id": "waitlist-route", "kind": "contact-writer", "provider": "loops", "status": "stale", "disposition": "keep-until-decommission" },
+    { "id": "checkout-webhook", "kind": "contact-writer", "provider": "loops", "status": "active" }
+  ],
+  "webhooks": [{ "provider": "resend", "consumer": "bounce-handler", "replacement": null }],
+  "assets": [{ "host": "cdn.old-esp.example", "count": 6, "on_old_esp_cdn": true }],
+  "credentials": [{ "provider": "loops", "location": "committed source file", "leaked": true, "rotated": false }],
+  "warmup": {}
+}

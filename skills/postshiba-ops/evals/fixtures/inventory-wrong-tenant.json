@@ -1,0 +1,9 @@
+{
+  "sender": { "tenant": "shop", "from_domain": "mail.example.com", "cluster_id": "ClusterA", "endpoint": "/api/v1/emails" },
+  "cluster": { "id": "ClusterA", "sending_ready": true },
+  "domains": [
+    { "name": "mail.example.com", "tenant": "default", "dkim_status": "verified", "return_path_status": "verified" }
+  ],
+  "credentials": { "inventory": "known", "items": [ { "tenant": "shop", "cluster_id": "ClusterA", "state": "live" } ] },
+  "caller": { "tested_at": "2026-11-29T18:00:00Z", "endpoint": "/api/v1/emails", "tenant_in_body": null, "key_scope": "send_only", "result": "error", "error": "domain_unverified" }
+}

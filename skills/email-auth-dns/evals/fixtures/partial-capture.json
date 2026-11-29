@@ -1,0 +1,25 @@
+{
+  "_about": "Incomplete capture: one SPF include and the DKIM selector were not captured, so counts are lower bounds. Expected exit 1 with dns-unknown notes, never a guessed pass.",
+  "domain": "example.com",
+  "selectors": [
+    "s1"
+  ],
+  "records": {
+    "example.com": {
+      "TXT": [
+        "v=spf1 include:spf.esp.example.net include:_spf.uncaptured.example.net ~all",
+        "google-site-verification=EXAMPLEexampleEXAMPLEexample0000000000000"
+      ]
+    },
+    "spf.esp.example.net": {
+      "TXT": [
+        "v=spf1 ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"
+      ]
+    },
+    "_dmarc.example.com": {
+      "TXT": [
+        "v=DMARC1; p=quarantine; rua=mailto:dmarc-reports@example.com"
+      ]
+    }
+  }
+}

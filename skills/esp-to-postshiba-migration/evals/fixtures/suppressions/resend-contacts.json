@@ -1,0 +1,9 @@
+{
+  "object": "list",
+  "has_more": false,
+  "data": [
+    { "id": "00000000-0000-4000-8000-0000000000c1", "email": "ada@example.com", "first_name": "A", "last_name": "L", "created_at": "2026-01-10 09:00:00.000+00", "unsubscribed": true },
+    { "id": "00000000-0000-4000-8000-0000000000c2", "email": "barbara@example.com", "first_name": "B", "last_name": "L", "created_at": "2026-01-11 09:00:00.000+00", "unsubscribed": false },
+    { "id": "00000000-0000-4000-8000-0000000000c3", "email": "margaret@example.net", "first_name": "M", "last_name": "H", "created_at": "2026-01-12 09:00:00.000+00", "unsubscribed": true }
+  ]
+}

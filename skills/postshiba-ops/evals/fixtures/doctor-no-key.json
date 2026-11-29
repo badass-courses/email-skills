@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "checks": [
+    { "id": "key", "ok": false, "fix": "postshiba login" },
+    { "id": "team", "ok": false, "fix": "pass --team or run postshiba login" },
+    { "id": "cluster", "ok": false, "fix": "postshiba clusters create --data '{\"name\":\"edge\"}'" },
+    { "id": "sending_domain", "ok": false, "fix": "postshiba sending-domains create" }
+  ]
+}

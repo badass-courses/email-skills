@@ -1,0 +1,37 @@
+Return-Path: <bounce-7f3c@bounce.news.example.com>
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=news.example.com; s=s1;
+ h=from:to:subject:date:message-id:mime-version;
+ bh=AAAAexamplebodyhashAAAA=; b=AAAAexamplesignatureAAAA=
+From: Example News <news@news.example.com>
+To: reader@example.net
+Subject: The weekly note
+Date: Mon, 23 Nov 2026 09:00:00 -0800
+Message-ID: <20261123.0001@news.example.com>
+MIME-Version: 1.0
+List-Unsubscribe: <https://news.example.com/u/7f3c9a1e5b2d4c6f8a0b>, <mailto:unsubscribe@news.example.com?subject=u-7f3c9a1e>
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
+Content-Type: multipart/alternative; boundary="=_b0undary_42"
+
+--=_b0undary_42
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+Hello. This week is about one small idea.
+Read it: https://click.news.example.com/l/a1b2c3
+Unsubscribe: https://news.example.com/u/7f3c9a1e5b2d4c6f8a0b
+--=_b0undary_42
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<!doctype html><html><body>
+<table width=3D"600"><tr><td>
+<img src=3D"https://img.news.example.com/hero.png" width=3D"600" height=3D"300" alt=3D"Diagram of the week's idea">
+<p>Hello. This week is about one small idea.</p>
+<p><a href=3D"https://click.news.example.com/l/a1b2c3">Read the full note</a></p>
+
+<img src=3D"https://img.news.example.com/divider.png" width=3D"600" height=3D"8" alt=3D"">
+<p style=3D"font-size:12px">Example News, 100 Example Street, Example City.
+<a href=3D"https://news.example.com/u/7f3c9a1e5b2d4c6f8a0b">Unsubscribe</a></p>
+
+</td></tr></table></body></html>
+--=_b0undary_42--

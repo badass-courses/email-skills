@@ -1,0 +1,16 @@
+{
+  "assets": {
+    "https://cdn.example.org/u/hero.gif": {
+      "bytes": 1070000,
+      "contentType": "application/octet-stream"
+    },
+    "https://images.example.net/photo.png": {
+      "bytes": 120000,
+      "contentType": "image/png"
+    },
+    "https://img.news.example.com/divider.png": {
+      "bytes": 900,
+      "contentType": "image/png"
+    }
+  }
+}

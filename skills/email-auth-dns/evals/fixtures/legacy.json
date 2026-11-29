@@ -1,0 +1,79 @@
+{
+  "_about": "Common untended setup: warnings only. Expected exit 1.",
+  "domain": "example.org",
+  "streams": [
+    {
+      "kind": "transactional",
+      "from": "example.org",
+      "returnPath": "send.example.org",
+      "selectors": [
+        "esp1"
+      ]
+    },
+    {
+      "kind": "bulk",
+      "from": "example.org",
+      "returnPath": "send.example.org",
+      "selectors": [
+        "esp1"
+      ],
+      "trackingHost": "links.example.org"
+    }
+  ],
+  "records": {
+    "example.org": {
+      "TXT": [
+        "v=spf1 include:spf.mailbox.example.net ~all"
+      ],
+      "MX": [
+        "10 mx.mailbox.example.net."
+      ]
+    },
+    "spf.mailbox.example.net": {
+      "TXT": [
+        "v=spf1 include:a.mailbox.example.net include:b.mailbox.example.net ~all"
+      ]
+    },
+    "a.mailbox.example.net": {
+      "TXT": [
+        "v=spf1 ip4:198.51.100.0/24 ~all"
+      ]
+    },
+    "b.mailbox.example.net": {
+      "TXT": [
+        "v=spf1 ip4:203.0.113.0/24 ~all"
+      ]
+    },
+    "send.example.org": {
+      "TXT": [
+        "v=spf1 include:spf.esp.example.net ~all"
+      ],
+      "MX": [
+        "10 feedback.esp.example.net."
+      ]
+    },
+    "spf.esp.example.net": {
+      "TXT": [
+        "v=spf1 ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"
+      ]
+    },
+    "_dmarc.example.org": {
+      "TXT": [
+        "v=DMARC1; p=none; pct=50"
+      ]
+    },
+    "_dmarc.send.example.org": null,
+    "_dmarc.org": null,
+    "esp1._domainkey.example.org": {
+      "TXT": [
+        "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDcQLltW1nXxHmxEB8pLlzUvynFOudOUA3sR6KqdSGaEjunrvr5TsOgYAwGCy05cl+Qm0MZVdWLpLRUafjxwpEKBhsmN+PtZ/x3YKxgk9RAeP8bPgthHa5CVtMSQ6gI2iv0tPgnqJ1VhPPhIGjxmzqqgGWSuULkjwEBQP/ZanNTSQIDAQAB"
+      ]
+    },
+    "links.example.org": {
+      "CNAME": "click.esp.example.net."
+    },
+    "default._bimi.example.org": null,
+    "_mta-sts.example.org": null,
+    "_smtp._tls.example.org": null
+  }
+}

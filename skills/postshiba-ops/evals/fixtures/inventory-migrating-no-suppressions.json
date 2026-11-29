@@ -1,0 +1,7 @@
+{
+  "sender": { "tenant": "default", "from_domain": "mail.example.org", "cluster_id": "ClusterA", "migrating_from_esp": true },
+  "cluster": { "id": "ClusterA", "sending_ready": true },
+  "domains": [ { "name": "mail.example.org", "dkim_status": "verified", "return_path_status": "pending", "dkim_manual": true } ],
+  "credentials": { "inventory": "known", "items": [ { "cluster_id": "ClusterA", "state": "live" } ] },
+  "suppressions": { "imported": false }
+}

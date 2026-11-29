@@ -1,0 +1,8 @@
+{
+  "Suppressions": [
+    { "EmailAddress": "ken@example.com", "SuppressionReason": "HardBounce", "Origin": "Recipient", "CreatedAt": "2026-07-01T08:00:00-05:00" },
+    { "EmailAddress": "dennis@example.com", "SuppressionReason": "SpamComplaint", "Origin": "Recipient", "CreatedAt": "2026-07-02T08:00:00-05:00" },
+    { "EmailAddress": "frances+news@example.net", "SuppressionReason": "ManualSuppression", "Origin": "Recipient", "CreatedAt": "2026-07-03T08:00:00-05:00" },
+    { "EmailAddress": "linus@example.org", "SuppressionReason": "ManualSuppression", "Origin": "Customer", "CreatedAt": "2026-06-01T08:00:00-05:00" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "assets": {
+    "https://img.news.example.com/hero.png": {
+      "bytes": 84000,
+      "contentType": "image/png"
+    },
+    "https://img.news.example.com/divider.png": {
+      "bytes": 900,
+      "contentType": "image/png"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "sender": { "tenant": "default", "from_domain": "mail.example.com", "cluster_id": "ClusterA", "endpoint": "/api/v1/emails" },
+  "account": { "production_approved": false },
+  "cluster": { "id": "ClusterA", "sending_ready": true },
+  "domains": [ { "name": "MAIL.example.com", "dkim_status": "verified", "return_path_status": "verified" } ],
+  "credentials": { "inventory": "unknown" },
+  "caller": { "tested_at": "2026-11-29T18:00:00Z", "endpoint": "/api/v1/teams/:team/clusters/ClusterA/sends", "key_scope": "full_access", "result": "sandbox_ok" },
+  "webhooks": [
+    { "id": "HookTeam", "scope": "team", "enabled": true, "status": "idle", "event_types": ["processed", "delivered", "deferred", "bounce", "dropped", "spamreport", "unsubscribe"], "signature_verified": true, "proof": "send_test" }
+  ],
+  "warmup": { "ip": "dedicated", "state": "warming", "warmup_hold": "deferrals" }
+}

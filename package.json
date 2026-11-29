@@ -1,0 +1,19 @@
+{
+  "name": "@badass-courses/email-skills",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Email deliverability playbooks, principles and offline tools for agents.",
+  "keywords": ["pi-package", "agent-skills", "email", "deliverability"],
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "pi": {
+    "skills": ["./skills"]
+  },
+  "scripts": {
+    "test": "node --test 'skills/*/evals/**/*.test.mjs' 'scripts/*.test.mjs'",
+    "lint": "node scripts/lint-skills.mjs",
+    "boundary": "node scripts/check-boundary.mjs",
+    "check": "npm run lint && npm run boundary && npm test"
+  }
+}

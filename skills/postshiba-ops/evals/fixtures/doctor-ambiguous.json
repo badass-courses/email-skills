@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "checks": [
+    { "id": "key", "ok": true, "detail": "operator@example.com" },
+    { "id": "team", "ok": true, "detail": "TeamAbc" },
+    { "id": "cluster", "ok": true, "detail": "edge" },
+    { "id": "webhook", "ok": true, "detail": "a check this reader does not know" }
+  ]
+}

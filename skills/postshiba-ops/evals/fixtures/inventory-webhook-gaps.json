@@ -1,0 +1,8 @@
+{
+  "sender": { "tenant": "shop", "from_domain": "mail.example.com", "cluster_id": "ClusterA" },
+  "webhooks": [
+    { "id": "HookOtherCluster", "scope": "cluster", "cluster_id": "ClusterB", "enabled": true, "status": "up", "event_types": ["bounce", "dropped", "spamreport", "unsubscribe"], "signature_verified": true, "proof": "real_event" },
+    { "id": "HookOld", "scope": "tenant", "tenant_id": "shop", "enabled": true, "status": "up", "event_types": ["processed", "delivered", "bounce", "dropped", "spamreport"], "signature_verified": true, "proof": "real_event" },
+    { "id": "HookDisabled", "scope": "team", "enabled": false, "status": "up", "event_types": ["bounce", "dropped", "spamreport", "unsubscribe"], "signature_verified": true, "proof": "real_event" }
+  ]
+}

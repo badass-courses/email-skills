@@ -1,0 +1,18 @@
+{
+  "sender": { "tenant": "shop", "from_domain": "mail.example.com", "cluster_id": "ClusterA", "send_path": "rest", "endpoint": "/api/v1/emails", "migrating_from_esp": false },
+  "account": { "production_approved": true },
+  "cluster": { "id": "ClusterA", "sending_ready": true, "classification": "transactional" },
+  "domains": [
+    { "name": "mail.example.com", "tenant": "shop", "dkim_status": "verified", "return_path_status": "verified", "dkim_manual": false, "suspended": false, "suspended_reason": null },
+    { "name": "news.example.net", "tenant": "default", "dkim_status": "verified", "return_path_status": "verified", "dkim_manual": false, "suspended": false, "suspended_reason": null }
+  ],
+  "credentials": { "inventory": "known", "items": [ { "tenant": "shop", "cluster_id": "ClusterA", "state": "live" } ] },
+  "caller": { "tested_at": "2026-11-29T18:00:00Z", "endpoint": "/api/v1/emails", "tenant_in_body": "shop", "key_scope": "send_only", "result": "queued" },
+  "recipient": { "checked_at": "2026-11-29T18:02:00Z", "owned": true, "received": true, "dkim": "pass", "dkim_domain_aligned": true },
+  "webhooks": [
+    { "id": "HookTeam", "scope": "team", "enabled": true, "status": "up", "event_types": ["processed", "delivered", "deferred", "bounce", "dropped", "spamreport", "unsubscribe"], "signature_verified": true, "proof": "real_event" }
+  ],
+  "suppressions": { "imported": null, "reasons_preserved": null },
+  "warmup": { "ip": "shared", "state": null, "warmup_hold": null },
+  "post_check": { "passed": true, "checked_at": "2026-11-29T20:00:00Z", "what": "first send: no bounces or complaints in events" }
+}

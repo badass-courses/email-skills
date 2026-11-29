@@ -1,0 +1,24 @@
+{
+  "segment": "launch-announcement",
+  "signal": "clicks",
+  "suppressionSource": "esp-suppression-api",
+  "buckets": {
+    "new_0_30d": 400,
+    "engaged_30d": 2600,
+    "engaged_31_60d": 1500,
+    "engaged_61_90d": 900,
+    "engaged_91_180d": 1200,
+    "engaged_over_180d": 3100,
+    "unconfirmed": 150
+  },
+  "exclusions": {
+    "buyers": 320,
+    "refunds": 12,
+    "suppressions": 540,
+    "unsubscribes": 210
+  },
+  "history": {
+    "lastSendVolume": 1500,
+    "daysSinceLastSend": 21
+  }
+}

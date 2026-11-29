@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "checks": [
+    { "id": "key", "ok": true, "detail": "operator@example.com" },
+    { "id": "team", "ok": true, "detail": "TeamAbc" },
+    { "id": "cluster", "ok": true, "detail": "edge" },
+    { "id": "sending_domain", "ok": false, "fix": "postshiba sending-domains create" }
+  ]
+}

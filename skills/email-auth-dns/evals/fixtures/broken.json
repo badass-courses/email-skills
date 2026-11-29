@@ -1,0 +1,98 @@
+{
+  "_about": "Hard failures: duplicate SPF and DMARC records, an 11-lookup SPF tree, a 512-bit key. Expected exit 2.",
+  "domain": "example.net",
+  "returnPath": "mail.example.net",
+  "selectors": [
+    "old"
+  ],
+  "records": {
+    "example.net": {
+      "TXT": [
+        "v=spf1 include:spf.esp.example.com ~all",
+        "v=spf1 ip4:192.0.2.10 -all"
+      ],
+      "MX": [
+        "10 mx.example.net."
+      ]
+    },
+    "mail.example.net": {
+      "TXT": [
+        [
+          "v=spf1 include:one.senders.example.com include:two.senders.example.com include:three.senders.example.com include:four.senders.example.com include:five.senders.example.com include:six.senders.example.c",
+          "om include:seven.senders.example.com include:eight.senders.example.com include:nine.senders.example.com include:ten.senders.example.com include:eleven.senders.example.com -all"
+        ]
+      ]
+    },
+    "_dmarc.example.net": {
+      "TXT": [
+        "v=DMARC1; p=quarantine; rua=mailto:dmarc@example.net",
+        "v=DMARC1; p=none"
+      ]
+    },
+    "_dmarc.mail.example.net": null,
+    "_dmarc.net": null,
+    "old._domainkey.example.net": {
+      "TXT": [
+        "v=DKIM1; k=rsa; p=MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBALfCvsW8yECfM9Xgx3SRm0QzFhBjbbhPNzU60XkCT57phjFkWiLdUKlqKFdqL9mgUr+AFqavLcwQVAmdnBIDshUCAwEAAQ=="
+      ]
+    },
+    "default._bimi.example.net": null,
+    "_mta-sts.example.net": null,
+    "_smtp._tls.example.net": null,
+    "one.senders.example.com": {
+      "TXT": [
+        "v=spf1 ip4:203.0.113.0/24 -all"
+      ]
+    },
+    "two.senders.example.com": {
+      "TXT": [
+        "v=spf1 ip4:203.0.113.0/24 -all"
+      ]
+    },
+    "three.senders.example.com": {
+      "TXT": [
+        "v=spf1 ip4:203.0.113.0/24 -all"
+      ]
+    },
+    "four.senders.example.com": {
+      "TXT": [
+        "v=spf1 ip4:203.0.113.0/24 -all"
+      ]
+    },
+    "five.senders.example.com": {
+      "TXT": [
+        "v=spf1 ip4:203.0.113.0/24 -all"
+      ]
+    },
+    "six.senders.example.com": {
+      "TXT": [
+        "v=spf1 ip4:203.0.113.0/24 -all"
+      ]
+    },
+    "seven.senders.example.com": {
+      "TXT": [
+        "v=spf1 ip4:203.0.113.0/24 -all"
+      ]
+    },
+    "eight.senders.example.com": {
+      "TXT": [
+        "v=spf1 ip4:203.0.113.0/24 -all"
+      ]
+    },
+    "nine.senders.example.com": {
+      "TXT": [
+        "v=spf1 ip4:203.0.113.0/24 -all"
+      ]
+    },
+    "ten.senders.example.com": {
+      "TXT": [
+        "v=spf1 ip4:203.0.113.0/24 -all"
+      ]
+    },
+    "eleven.senders.example.com": {
+      "TXT": [
+        "v=spf1 ip4:203.0.113.0/24 -all"
+      ]
+    }
+  }
+}

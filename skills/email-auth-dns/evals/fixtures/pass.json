@@ -1,0 +1,109 @@
+{
+  "_about": "Healthy setup: transactional and bulk on separate subdomains, DMARC p=reject with reports. Expected exit 0.",
+  "domain": "example.com",
+  "streams": [
+    {
+      "kind": "transactional",
+      "from": "auth.example.com",
+      "returnPath": "bounce.auth.example.com",
+      "selectors": [
+        "tx2026"
+      ]
+    },
+    {
+      "kind": "bulk",
+      "from": "news.example.com",
+      "returnPath": "bounce.news.example.com",
+      "selectors": [
+        "bulk2026",
+        "ed2026"
+      ],
+      "trackingHost": "links.news.example.com"
+    }
+  ],
+  "records": {
+    "example.com": {
+      "TXT": [
+        "v=spf1 -all",
+        "google-site-verification=EXAMPLEexampleEXAMPLEexample0000000000000"
+      ],
+      "MX": [
+        "10 mx1.example.com.",
+        "20 mx2.example.com."
+      ]
+    },
+    "_dmarc.example.com": {
+      "TXT": [
+        "v=DMARC1; p=reject; np=reject; rua=mailto:dmarc-reports@example.com"
+      ]
+    },
+    "_dmarc.auth.example.com": null,
+    "_dmarc.news.example.com": null,
+    "_dmarc.bounce.auth.example.com": null,
+    "_dmarc.bounce.news.example.com": null,
+    "_dmarc.com": null,
+    "bounce.auth.example.com": {
+      "CNAME": "rp.esp.example.net."
+    },
+    "bounce.news.example.com": {
+      "CNAME": "rp.esp.example.net."
+    },
+    "rp.esp.example.net": {
+      "TXT": [
+        "v=spf1 include:spf.esp.example.net ~all"
+      ]
+    },
+    "spf.esp.example.net": {
+      "TXT": [
+        "v=spf1 ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"
+      ]
+    },
+    "tx2026._domainkey.auth.example.com": {
+      "TXT": [
+        [
+          "v=DKIM1; k=rsa; p=",
+          "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxp47t02lTxCotD82I4hTqVgmR6jPt013YkDimIeyZasoYjwPD/+424Dr2u5PZFlM6Dx8mS1AvrzEkw2EE5smX7EYl0mfMaNm+zNPVh0eqUnV0ZuyG/ov24uXeL8s5KT7bamwFtRnv0LInz1ayk4EoCO5XOXj",
+          "A7q4auSB8vJJzTItouGu81veNRfNi8/0th8WmWUxx2bKY9oZRDHFMknVjzvOljKckoIU2q9r0Jb9ylH+jtRJ+3blYfvodqloZNNoIRLMFHR7iaBQ06n+aO/x+u1tPlfwoi29kWhRvFGhPL3itTDx4md8ebodkZoV9Z7YLFakEQg0sAmgoOkM2REF2QIDAQAB"
+        ]
+      ]
+    },
+    "bulk2026._domainkey.news.example.com": {
+      "CNAME": "bulk2026.dkim.esp.example.net."
+    },
+    "bulk2026.dkim.esp.example.net": {
+      "TXT": [
+        [
+          "v=DKIM1; k=rsa; p=",
+          "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxp47t02lTxCotD82I4hTqVgmR6jPt013YkDimIeyZasoYjwPD/+424Dr2u5PZFlM6Dx8mS1AvrzEkw2EE5smX7EYl0mfMaNm+zNPVh0eqUnV0ZuyG/ov24uXeL8s5KT7bamwFtRnv0LInz1ayk4EoCO5XOXj",
+          "A7q4auSB8vJJzTItouGu81veNRfNi8/0th8WmWUxx2bKY9oZRDHFMknVjzvOljKckoIU2q9r0Jb9ylH+jtRJ+3blYfvodqloZNNoIRLMFHR7iaBQ06n+aO/x+u1tPlfwoi29kWhRvFGhPL3itTDx4md8ebodkZoV9Z7YLFakEQg0sAmgoOkM2REF2QIDAQAB"
+        ]
+      ]
+    },
+    "ed2026._domainkey.news.example.com": {
+      "TXT": [
+        "v=DKIM1; k=ed25519; p=FOLjOVbrtf0ryy8lY5KxPNE9ruTmz8kvrFGlKYdl1k4="
+      ]
+    },
+    "links.news.example.com": {
+      "CNAME": "click.esp.example.net."
+    },
+    "default._bimi.example.com": {
+      "TXT": [
+        "v=BIMI1; l=https://example.com/brand/logo.svg; a=https://example.com/brand/vmc.pem"
+      ]
+    },
+    "_mta-sts.example.com": {
+      "TXT": [
+        "v=STSv1; id=20261129T000000"
+      ]
+    },
+    "_smtp._tls.example.com": {
+      "TXT": [
+        "v=TLSRPTv1; rua=mailto:tls-reports@example.com"
+      ]
+    }
+  },
+  "policies": {
+    "example.com": "version: STSv1\nmode: enforce\nmx: mx1.example.com\nmx: mx2.example.com\nmax_age: 604800\n"
+  }
+}

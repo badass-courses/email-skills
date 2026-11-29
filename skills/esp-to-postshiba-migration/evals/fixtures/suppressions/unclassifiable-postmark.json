@@ -1,0 +1,6 @@
+{
+  "Suppressions": [
+    { "EmailAddress": "ken@example.com", "SuppressionReason": "HardBounce", "Origin": "Recipient", "CreatedAt": "2026-07-01T08:00:00-05:00" },
+    { "EmailAddress": "mystery@example.com", "SuppressionReason": "ManualSuppression", "CreatedAt": "2026-07-04T08:00:00-05:00" }
+  ]
+}

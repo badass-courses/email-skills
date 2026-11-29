@@ -1,0 +1,5 @@
+email,reason,created_at
+hedy@example.com,Global Unsubscribes,2026-05-01T00:00:00Z
+katherine@example.net,Spam Reports,2026-05-02T00:00:00Z
+mary@example.org,Bounces,2026-05-03T00:00:00Z
+annie@example.com,soft bounce,2026-05-04T00:00:00Z

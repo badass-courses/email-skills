@@ -1,0 +1,5 @@
+{
+  "generated_at": "2026-11-29T18:00:00Z",
+  "providers": {},
+  "sends": [{ "id": "send-b", "attempted": 4000, "hard_bounced": 8 }]
+}

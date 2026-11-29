@@ -1,0 +1,6 @@
+{
+  "SuppressedDestinationSummaries": [
+    { "EmailAddress": "ada@example.com", "Reason": "COMPLAINT", "LastUpdateTime": "2026-08-20T14:00:00Z" },
+    { "EmailAddress": "edsger@example.org", "Reason": "BOUNCE", "LastUpdateTime": 1754000000 }
+  ]
+}

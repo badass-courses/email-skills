@@ -1,0 +1,4 @@
+Email,First Name,Last Name,Source,Subscribed,User Group
+alan@example.com,Alan,T,form,false,newsletter
+"joan@example.org",Joan,C,api,true,
+barbara@example.com,Barbara,L,form,FALSE,

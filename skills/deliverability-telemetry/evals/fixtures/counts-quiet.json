@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-11-29T18:00:00Z",
+  "known_signatures": ["bad_recipient|5.1.1|", "bad_recipient|5.1.10|", "mailbox_full|", "rate_limit_greylist|4.7.1|451 4.7.1 greylisted"],
+  "providers": {
+    "gmail.com": {
+      "pri_median": 1.0,
+      "last_hour": { "attempted": 1000, "accepted": 990, "deferred": 10, "hard_bounced": 2 },
+      "last_24h": { "attempted": 20000, "accepted": 19900, "deferred": 200, "hard_bounced": 40, "clicked_unique": 600 },
+      "reasons": [
+        { "line": "550-5.1.1 The email account that you tried to reach does not exist. Please try double-checking the recipient's email address for typos. a1b2c3d4e5f6-0123456789ab.12 - gsmtp", "count": 30 }
+      ]
+    },
+    "outlook.com": {
+      "pri_median": 0.95,
+      "last_hour": { "attempted": 400, "accepted": 396, "deferred": 4, "hard_bounced": 1 },
+      "last_24h": { "attempted": 8000, "accepted": 7950, "deferred": 80, "hard_bounced": 20, "clicked_unique": 230, "complained": 2 },
+      "reasons": [
+        { "line": "550 5.1.10 RESOLVER.ADR.RecipientNotFound; Recipient person@example.net not found by SMTP address lookup", "count": 12 }
+      ]
+    },
+    "yahoo.com": {
+      "pri_median": 1.0,
+      "last_hour": { "attempted": 250, "accepted": 247, "deferred": 3, "hard_bounced": 0 },
+      "last_24h": { "attempted": 5000, "accepted": 4980, "deferred": 50, "hard_bounced": 10, "clicked_unique": 150, "complained": 1 },
+      "reasons": [
+        { "line": "451 4.7.1 Greylisted, please try again in 300 seconds", "count": 5 }
+      ]
+    }
+  },
+  "sends": [{ "id": "send-a", "attempted": 30000, "hard_bounced": 120 }],
+  "postmaster": {
+    "gmail": { "date": "2026-11-28", "spam_rate": 0.0004, "deliverability_reason": "USER_FEEDBACK_POSITIVE", "needs_work": [] }
+  }
+}
