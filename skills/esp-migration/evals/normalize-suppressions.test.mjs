@@ -5,8 +5,7 @@ import { spawnSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  normalize, detectFormat, parseExport, mergeRows, toPostshibaImport,
-  normalizeTime, normalizeAddress, IMPORT_BATCH_MAX,
+  normalize, detectFormat, parseExport, normalizeTime, normalizeAddress,
 } from "../scripts/normalize-suppressions.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -114,31 +113,19 @@ test("ambiguous: rows with both origin and unsubscribed are not guessed", () => 
   assert.equal(forced.records[0].reason, "bounce");
 });
 
-test("PostShiba import bodies: one reason per body, tenant_id when given", () => {
-  const res = normalize([input("resend-suppressions.json"), input("resend-contacts.json")]);
-  const bodies = toPostshibaImport(res.records, "tenant-a");
-  assert.deepEqual(bodies.map((b) => b.reason), ["spamreport", "unsubscribe", "manual"]);
-  for (const b of bodies) {
-    assert.equal(b.tenant_id, "tenant-a");
-    assert.ok(["bounce", "spamreport", "unsubscribe", "manual"].includes(b.reason));
-  }
-  assert.equal(toPostshibaImport(res.records)[0].tenant_id, undefined);
-});
-
-test("boundary: import bodies split at exactly 10,000 addresses", () => {
-  const rows = Array.from({ length: IMPORT_BATCH_MAX + 1 }, (_, i) => ({ address: `u${i}@example.com`, reason: "bounce", at: null, provenance: { export: "suppression-csv" } }));
-  const bodies = toPostshibaImport(mergeRows(rows));
-  assert.deepEqual(bodies.map((b) => b.emails.length), [IMPORT_BATCH_MAX, 1]);
-});
-
 test("boundary: CLI prints nothing on stdout when it fails, so a partial list cannot be piped to an import", () => {
   const bad = spawnSync(process.execPath, [script, fx("resend-contacts.json"), fx("unclassifiable-reason.csv")], { encoding: "utf8" });
   assert.equal(bad.status, 2);
   assert.equal(bad.stdout, "");
   assert.equal(JSON.parse(bad.stderr).ok, false);
-  const good = spawnSync(process.execPath, [script, "--format", "postshiba", fx("resend-contacts.json")], { encoding: "utf8" });
+  const good = spawnSync(process.execPath, [script, fx("resend-contacts.json")], { encoding: "utf8" });
   assert.equal(good.status, 0);
-  assert.deepEqual(JSON.parse(good.stdout.trim()), { emails: ["ada@example.com", "margaret@example.net"], reason: "unsubscribe" });
+  const records = good.stdout.trim().split("\n").map(JSON.parse);
+  assert.deepEqual(records.map(({ address, reason }) => ({ address, reason })), [
+    { address: "ada@example.com", reason: "unsubscribe" },
+    { address: "margaret@example.net", reason: "unsubscribe" },
+  ]);
+  assert.equal(records[0].provenance.length, 1);
 });
 
 test("time and address normalization", () => {

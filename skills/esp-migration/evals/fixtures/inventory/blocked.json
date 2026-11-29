@@ -8,9 +8,9 @@
     { "name": "loops", "suppressions_exported": false }
   ],
   "suppressions": { "normalized": false, "imported": false },
-  "postshiba": { "production_approved": false, "clusters_ready": true, "webhook_routed": false },
+  "destination": { "send_ready": false, "events_routed": false },
   "domains": [
-    { "name": "example.net", "streams": ["transactional", "bulk"], "dmarc_policy": "none", "dmarc_policy_planned": "reject", "new_dkim_bits": 1024, "dkim_import_old_key": true, "rp_collision": true, "tracking_domain_on_old_esp": "links.example.net" }
+    { "name": "example.net", "streams": ["transactional", "bulk"], "dmarc_policy": "none", "dmarc_policy_planned": "reject", "new_dkim_bits": 1024, "dkim_import_old_key": true, "dns_collision": true, "tracking_domain_on_old_esp": "links.example.net" }
   ],
   "order": { "first": "bulk" },
   "callers": [

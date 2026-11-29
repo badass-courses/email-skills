@@ -8,17 +8,17 @@
     { "name": "loops", "suppressions_exported": true, "export_source": "contacts_export_subscribed_column", "export_complete": true }
   ],
   "suppressions": { "normalized": true, "imported": true, "readback_verified": true, "shared_optout_store": true },
-  "postshiba": { "production_approved": true, "clusters_ready": true, "webhook_routed": true },
+  "destination": { "send_ready": true, "events_routed": true },
   "domains": [
-    { "name": "mail.example.com", "streams": ["transactional"], "dmarc_policy": "quarantine", "dmarc_policy_planned": "quarantine", "new_dkim_bits": 2048, "rp_collision": false },
-    { "name": "news.example.com", "streams": ["bulk"], "dmarc_policy": "none", "new_dkim_bits": 2048, "rp_collision": false }
+    { "name": "mail.example.com", "streams": ["transactional"], "dmarc_policy": "quarantine", "dmarc_policy_planned": "quarantine", "new_dkim_bits": 2048, "dns_collision": false },
+    { "name": "news.example.com", "streams": ["bulk"], "dmarc_policy": "none", "new_dkim_bits": 2048, "dns_collision": false }
   ],
   "order": { "first": "transactional" },
   "callers": [
     { "id": "app-receipts", "kind": "sender", "provider": "resend", "status": "active", "disposition": "repoint" },
     { "id": "signup-form", "kind": "contact-writer", "provider": "loops", "status": "stale", "disposition": "remove" }
   ],
-  "webhooks": [{ "provider": "resend", "consumer": "bounce-handler", "replacement": "postshiba-delivery-webhook" }],
+  "webhooks": [{ "provider": "resend", "consumer": "bounce-handler", "replacement": "destination-delivery-webhook" }],
   "assets": [],
   "credentials": [{ "provider": "loops", "location": "repo history", "leaked": true, "rotated": true }],
   "warmup": { "engaged_cohort_defined": true },

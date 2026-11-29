@@ -14,4 +14,4 @@ Use the [finding index](references/findings.md) for protocol details, the [DMARC
 
 These tools do not authorize writes or sends; get approval of the exact action before changing live state.
 
-**Playbooks:** [ESP migration](../email-mode/playbooks/esp-migration.md), [New sending domain](../email-mode/playbooks/new-sending-domain.md).
+**Playbooks:** [Move to a new ESP](../email-mode/playbooks/move-to-a-new-esp.md), [New sending domain](../email-mode/playbooks/new-sending-domain.md).

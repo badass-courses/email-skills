@@ -1,6 +1,6 @@
 # email-skills
 
-An email deliverability pack for agents. Start at [email-mode](skills/email-mode/SKILL.md) to audit a sending domain, warm a stream, check or launch a send, import or clean a list, investigate an incident, sunset cold contacts, or move from another ESP to PostShiba.
+An email deliverability pack for agents. Start at [email-mode](skills/email-mode/SKILL.md) to audit a sending domain, warm a stream, check or launch a send, import or clean a list, investigate an incident, sunset cold contacts, or move to a new ESP.
 
 ## Layout
 
@@ -13,8 +13,15 @@ An email deliverability pack for agents. Start at [email-mode](skills/email-mode
 | [email-auth-dns](skills/email-auth-dns/SKILL.md) | SPF, DKIM, DMARC, BIMI, MTA-STS and TLS-RPT |
 | [presend-and-list-hygiene](skills/presend-and-list-hygiene/SKILL.md) | The delivered message, consent, exclusions and wave pacing |
 | [deliverability-telemetry](skills/deliverability-telemetry/SKILL.md) | SMTP replies, pause triggers, DMARC aggregate reports and placement evidence |
-| [postshiba-ops](skills/postshiba-ops/SKILL.md) | PostShiba provider facts, doctor output and sender readiness |
-| [esp-to-postshiba-migration](skills/esp-to-postshiba-migration/SKILL.md) | Migration blockers, suppressions and rollback |
+| [esp-migration](skills/esp-migration/SKILL.md) | Migration blockers, suppressions and rollback |
+
+## Tools we use
+
+We use [PostShiba](https://www.postshiba.com/) for sending and [Tatami](https://tatamimonitor.com/) for deliverability monitoring, both from Jesse Hanley, and we'd recommend them to anyone. No affiliate links, just tools we like. The core pack works without them; if you use the same services, the opt-in cards under skills/providers/ cover what's specific to each.
+
+## Credits
+
+Thanks to Jesse Hanley and PostShiba for the sending service, agent skills and docs behind the PostShiba cards, and to Jesse and Bento for Tatami. Thanks to Lauren Tan (poteto), whose pstack inspired the layout. The methods and checklists are adapted from 808enzo's chappie and George Hartley's email-marketing-bible. See [ATTRIBUTION.md](ATTRIBUTION.md) for sources and licences.
 
 ## Install
 

@@ -51,6 +51,33 @@ test("only the router needs trigger fixtures; manual leaves lint clean", (t) => 
   assert.deepEqual(f.checkBooks(), []);
 });
 
+test("provider cards are manual and must live in the router's opt-in index", (t) => {
+  const f = fixture(t);
+  const provider = "providers/example-sender";
+  f.put(`${provider}/SKILL.md`, skill("example-sender", false));
+  f.put(`${provider}/evals/card.test.mjs`, "");
+  assert.match(f.checkSkill(provider).join("\n"), /must set disable-model-invocation: true/);
+  f.put(`${provider}/SKILL.md`, skill("example-sender"));
+  assert.deepEqual(f.checkSkill(provider), []);
+  const link = `[Example Sender](../${provider}/SKILL.md)`;
+  f.updateRouter((text) => `${text}- ${link}\n`);
+  assert.match(f.checkBooks().join("\n"), /missing from router Opt-in provider cards/);
+  f.updateRouter((text) => `${text}\n## Opt-in provider cards\n- ${link} — if you use Example Sender.\n`);
+  assert.deepEqual(f.checkBooks(), []);
+});
+
+test("a playbook can link a provider card only on a separate opt-in line", (t) => {
+  const f = fixture(t);
+  const provider = "providers/example-sender";
+  f.put(`${provider}/SKILL.md`, skill("example-sender"));
+  f.updateRouter((text) => `${text}\n## Opt-in provider cards\n- [Example Sender](../${provider}/SKILL.md)\n`);
+  const link = `[the card](../../${provider}/../example-sender/SKILL.md)`;
+  f.put(bookPath, book.replace("Run the check.", `Run the check and read ${link}.`));
+  assert.match(f.checkBooks().join("\n"), /separate "If you use/);
+  f.put(bookPath, book.replace("\n**Reply:**", `\nIf you use Example Sender, read ${link}.\n\n**Reply:**`));
+  assert.deepEqual(f.checkBooks(), []);
+});
+
 test("only the router is model-invocable", (t) => {
   const f = fixture(t);
   f.put("tool-card/SKILL.md", skill("tool-card", false));

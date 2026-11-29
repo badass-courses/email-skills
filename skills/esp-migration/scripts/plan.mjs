@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Turn a migration inventory into an ordered ESP → PostShiba plan: steps, blockers, the
+// Turn a migration inventory into an ordered ESP migration plan: steps, blockers, the
 // approvals each step needs, and how to roll each step back.
 //
 // Harm guarded: a move that loses suppressions, strands a caller on the old ESP, breaks
@@ -37,7 +37,7 @@ export function buildPlan(inv, now = new Date()) {
   // 2. Telemetry before the move: a baseline to compare against and eyes on the cutover.
   const tel = inv.telemetry ?? {};
   const telemetry = step("telemetry", "Baseline telemetry on the old ESP", {
-    rollback: "Leave the monitors in place; they cost nothing to keep.",
+    rollback: "Keep the monitors through cutover and rollback so you can compare both paths.",
   });
   if (!tel.old_esp_events) telemetry.blockers.push(blk("no_old_esp_events", "Old ESP delivery events (bounce, complaint, deferral) are not captured; there is no baseline to compare the new path against"));
   if (!tel.dmarc_rua) telemetry.blockers.push(blk("no_dmarc_rua", "No DMARC aggregate reporting (rua=); you cannot see which source fails alignment during the move"));
@@ -80,34 +80,33 @@ export function buildPlan(inv, now = new Date()) {
   // 6. Normalize and import before any send.
   const sup = inv.suppressions ?? {};
   const si = step("suppressions-import", "Normalize and import suppressions before any send", {
-    approvals: ["Import the normalized suppression list into the named PostShiba tenant"],
-    rollback: "Do not delete imported suppressions to roll back. They are add-only consent and reputation records; keep them on PostShiba and carry new ones back to the old ESP.",
+    approvals: ["Import the normalized suppression list into the specified destination account or stream"],
+    rollback: "Do not delete imported suppressions to roll back. They are add-only consent and reputation records; keep them on the new ESP and carry new ones back to the old ESP.",
   });
   if (!sup.normalized) si.blockers.push(blk("suppressions_not_normalized", "Run normalize-suppressions.mjs over every export; it must exit 0 or 1"));
-  if (!sup.imported) si.blockers.push(blk("suppressions_not_imported", "Suppressions not imported into PostShiba"));
-  else if (!sup.readback_verified) si.blockers.push(blk("suppressions_not_verified", "Import not read back: count rows per reason in PostShiba against the normalized counts"));
+  if (!sup.imported) si.blockers.push(blk("suppressions_not_imported", "Suppressions not imported into the new ESP"));
+  else if (!sup.readback_verified) si.blockers.push(blk("suppressions_not_verified", "Import not read back: count rows per reason in the new ESP against the normalized counts"));
   if (!sup.shared_optout_store) si.warnings.push(blk("no_shared_optout_store", "While both providers send, new unsubscribes and complaints need one store both send paths check"));
 
-  // 7. PostShiba readiness.
-  const ps = inv.postshiba ?? {};
-  const ready = step("postshiba-ready", "PostShiba account ready to send", {
-    approvals: ["Create the cluster(s), tenant(s), credentials and delivery webhook"],
-    rollback: "Unused clusters, credentials and webhooks can be disabled or deleted without affecting the old ESP.",
+  // 7. Destination readiness. Each ESP has its own account and delivery-event checks.
+  const destination = inv.destination ?? {};
+  const ready = step("destination-ready", "Prove destination sending and event paths", {
+    approvals: ["Approve each destination setting, credential and event route change"],
+    rollback: "Disable unused destination resources without affecting the old ESP.",
   });
-  if (!ps.production_approved) ready.blockers.push(blk("production_not_approved", "PostShiba production approval pending; external recipients are refused until it lands"));
-  if (!ps.clusters_ready) ready.blockers.push(blk("cluster_not_ready", "Cluster not sending_ready"));
-  if (!ps.webhook_routed) ready.blockers.push(blk("webhook_not_routed", "No delivery webhook proven to reach its consumer"));
+  if (destination.send_ready !== true) ready.blockers.push(blk("destination_not_ready", "No evidence the destination can send for the intended caller, sender and recipients"));
+  if (destination.events_routed !== true) ready.blockers.push(blk("events_not_routed", "No live destination delivery event proven to reach its consumer"));
 
-  // 8. DNS, per domain: fresh 2048-bit DKIM, rp. return-path, DMARC held at its current policy.
+  // 8. DNS, per domain: fresh DKIM, aligned return-path, DMARC held at its current policy.
   for (const d of asList(inv.domains)) {
-    const s = step(`dns:${d.name}`, `Publish PostShiba DKIM and return-path for ${d.name}`, {
-      approvals: [`DNS change on ${d.name}: add the PostShiba DKIM CNAME and rp.${d.name} CNAME exactly as the domain page shows`],
+    const s = step(`dns:${d.name}`, `Publish destination DKIM and return-path for ${d.name}`, {
+      approvals: [`DNS change on ${d.name}: publish the exact DKIM and return-path records required by the destination`],
       rollback: "The new records sit beside the old ESP's; leave the old ESP's DKIM, SPF and return-path records in place until the rollback window closes, then remove only those.",
     });
-    if (d.dkim_import_old_key) s.blockers.push(blk("dkim_key_reused", `${d.name}: generate a fresh key on PostShiba rather than importing the old ESP's private key`));
-    if (d.new_dkim_bits != null && d.new_dkim_bits < 2048) s.blockers.push(blk("dkim_weak", `${d.name}: new DKIM key is ${d.new_dkim_bits} bits; use 2048 (RFC 8301)`));
-    if (d.new_dkim_bits == null) s.warnings.push(blk("dkim_bits_unknown", `${d.name}: decode the published key and confirm 2048 bits before cutover`));
-    if (d.rp_collision) s.blockers.push(blk("rp_collision", `${d.name}: rp.${d.name} or the DKIM selector is already used by the old ESP; send from a new subdomain`));
+    if (d.dkim_import_old_key) s.blockers.push(blk("dkim_key_reused", `${d.name}: generate a fresh key at the destination rather than importing the old ESP's private key`));
+    if (d.new_dkim_bits != null && d.new_dkim_bits < 2048) s.blockers.push(blk("dkim_weak", `${d.name}: new DKIM key is ${d.new_dkim_bits} bits; use 2048 for RSA (pack policy; RFC 8301 sets a 1024-bit floor)`));
+    if (d.new_dkim_bits == null) s.warnings.push(blk("dkim_bits_unknown", `${d.name}: verify the published DKIM key before cutover; record its size if RSA`));
+    if (d.dns_collision) s.blockers.push(blk("dns_collision", `${d.name}: the return-path or DKIM name conflicts with an old ESP record; use a non-conflicting name or move the sender to a new subdomain`));
     if (d.dmarc_policy_planned && d.dmarc_policy && d.dmarc_policy_planned !== d.dmarc_policy) s.blockers.push(blk("dmarc_changed_during_move", `${d.name}: DMARC goes ${d.dmarc_policy} → ${d.dmarc_policy_planned} during the move; hold it at ${d.dmarc_policy} until the move settles`));
     if (d.tracking_domain_on_old_esp) s.warnings.push(blk("tracking_domain", `${d.name}: ${d.tracking_domain_on_old_esp} still points at the old ESP's click tracker; links break when that account closes`));
   }
@@ -120,9 +119,9 @@ export function buildPlan(inv, now = new Date()) {
   const present = new Set(asList(inv.domains).flatMap((d) => asList(d.streams)));
   for (const [i, kind] of streams.entries()) {
     if (present.size && !present.has(kind)) continue;
-    const s = step(`cutover:${kind}`, `Move ${kind} mail to PostShiba, one slice at a time`, {
-      approvals: [`Route the named ${kind} slice to PostShiba, and each later share increase`],
-      rollback: "Point the router back at the old ESP for new messages only. Never resend a message that has a PostShiba message_id. Keep the PostShiba webhook running for late events.",
+    const s = step(`cutover:${kind}`, `Move ${kind} mail to the new ESP, one slice at a time`, {
+      approvals: [`Route the named ${kind} slice to the new ESP, and each later share increase`],
+      rollback: "Point the router back at the old ESP for new messages only. Never resend a message already accepted by the new ESP. Keep its event route running for late events.",
     });
     if (i === 0 && first === "bulk" && !order.reason) s.blockers.push(blk("order_without_reason", "Bulk goes first without a stated reason; the default is transactional first"));
   }
@@ -133,15 +132,15 @@ export function buildPlan(inv, now = new Date()) {
     rollback: "Revert the caller deploy; the old ESP credentials stay live until decommission.",
   });
   for (const w of asList(inv.webhooks)) {
-    if (!w.replacement) cw.blockers.push(blk("webhook_unreplaced", `${w.provider} webhook to ${w.consumer} has no PostShiba replacement; its consumer goes blind after cutover`));
+    if (!w.replacement) cw.blockers.push(blk("webhook_unreplaced", `${w.provider} webhook to ${w.consumer} has no destination replacement; its consumer goes blind after cutover`));
   }
 
-  // 11. Warm-up on PostShiba: engaged cohorts first.
-  const warm = step("warm-up", "Ramp volume on PostShiba, engaged cohorts first", {
+  // 11. Warm-up on the new ESP: engaged cohorts first.
+  const warm = step("warm-up", "Ramp volume on the new ESP, engaged cohorts first", {
     approvals: ["Each ramp step's volume and cohort"],
     rollback: "Hold or cut the share at the provider that pushes back; the old ESP still carries the rest.",
   });
-  if (!inv.warmup?.engaged_cohort_defined) warm.blockers.push(blk("no_engaged_cohort", "Define the engaged cohort (recent opens, clicks, sign-ins, purchases) that goes first"));
+  if (!inv.warmup?.engaged_cohort_defined) warm.blockers.push(blk("no_engaged_cohort", "Define the engaged cohort (recent clicks, sign-ins or purchases; not opens alone) that goes first"));
 
   // 12. Decommission the old ESP, only after the rollback window.
   const dec = step("decommission", "Retire the old ESP after the rollback window", {

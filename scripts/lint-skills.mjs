@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ROUTER = "email-mode";
 const PRINCIPLE = "principle-";
+const PROVIDERS = "providers";
 const MIN_CASES = 8;
 
 export function parseFrontmatter(text) {
@@ -30,6 +31,15 @@ function checkLinks(path, text, problems, label) {
       problems.push(`${label}: broken link ${target}`);
     }
   }
+}
+
+function subdirectories(dir) {
+  return existsSync(dir) ? readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isDirectory()).map((d) => d.name) : [];
+}
+
+function providerNames(dir) {
+  return subdirectories(join(dir, PROVIDERS));
 }
 
 function section(text, heading) {
@@ -74,6 +84,7 @@ function lintTriggers(evals, problems) {
 
 export function lintSkill(dir) {
   const name = basename(dir);
+  const isRouter = name === ROUTER && basename(dirname(dir)) !== PROVIDERS;
   const problems = [];
   const skillPath = join(dir, "SKILL.md");
   if (!existsSync(skillPath)) return [`${name}: missing SKILL.md`];
@@ -83,9 +94,9 @@ export function lintSkill(dir) {
   else {
     if (fm.name !== name) problems.push(`${name}: frontmatter name "${fm.name}" != directory`);
     if (!fm.description || fm.description.length < 40) problems.push(`${name}: description missing or too short`);
-    if (name === ROUTER && fm["disable-model-invocation"] !== undefined) {
+    if (isRouter && fm["disable-model-invocation"] !== undefined) {
       problems.push(`${name}: router must remain model-invocable (omit disable-model-invocation)`);
-    } else if (name !== ROUTER && fm["disable-model-invocation"] !== "true") {
+    } else if (!isRouter && fm["disable-model-invocation"] !== "true") {
       problems.push(`${name}: must set disable-model-invocation: true`);
     }
   }
@@ -94,11 +105,11 @@ export function lintSkill(dir) {
   checkLinks(skillPath, text, problems, name);
 
   const evals = join(dir, "evals");
-  if (!name.startsWith(PRINCIPLE)) {
+  if (basename(dirname(dir)) === PROVIDERS || !name.startsWith(PRINCIPLE)) {
     const tests = existsSync(evals) ? readdirSync(evals, { recursive: true }) : [];
     if (!tests.some((f) => f.endsWith(".test.mjs"))) problems.push(`${name}: no evals/*.test.mjs`);
   }
-  if (name === ROUTER) lintTriggers(evals, problems);
+  if (isRouter) lintTriggers(evals, problems);
   return problems;
 }
 
@@ -126,6 +137,12 @@ export function lintPlaybooks(dir, skillNames) {
   const routerText = readFileSync(router, "utf8");
   const index = new Set(links(section(routerText, "Principles")).map(({ target }) => target));
   const listed = new Set(links(section(routerText, "Playbooks")).map(({ target }) => target));
+  const providerLinks = new Set(links(section(routerText, "Opt-in provider cards")).map(({ target }) => target));
+  for (const name of providerNames(dir)) {
+    if (!providerLinks.has(`../${PROVIDERS}/${name}/SKILL.md`)) {
+      problems.push(`${PROVIDERS}/${name}: missing from router Opt-in provider cards`);
+    }
+  }
   const principles = new Set(skillNames.filter((n) => n.startsWith(PRINCIPLE) && existsSync(join(dir, n, "SKILL.md"))));
   const tools = new Set(skillNames.filter((n) => n !== ROUTER && !n.startsWith(PRINCIPLE) && existsSync(join(dir, n, "SKILL.md"))));
   const usedPrinciples = new Set();
@@ -140,6 +157,13 @@ export function lintPlaybooks(dir, skillNames) {
     const label = `playbooks/${book}`;
     if (!listed.has(label)) problems.push(`${label}: missing from router Playbooks list`);
     checkLinks(path, text, problems, label);
+    for (const line of text.split(/\r?\n/)) {
+      const providerLink = links(line).some(({ target }) => !/^[a-z]+:/i.test(target) &&
+        relative(dir, resolve(dirname(path), target)).startsWith(`${PROVIDERS}${sep}`));
+      if (providerLink && !/^(?:- )?If you use [^:,.]+[:,]\s/.test(line)) {
+        problems.push(`${label}: link to provider cards only on a separate "If you use …" line`);
+      }
+    }
     const owner = field(text, "Owner");
     const principle = field(text, "Principles");
     const reply = field(text, "Reply");
@@ -172,11 +196,11 @@ export function lintPlaybooks(dir, skillNames) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const dir = join(root, "skills");
-  const names = existsSync(dir) ? readdirSync(dir, { withFileTypes: true })
-    .filter((d) => d.isDirectory()).map((d) => d.name) : [];
+  const names = subdirectories(dir).filter((n) => n !== PROVIDERS);
+  const paths = [...names, ...providerNames(dir).map((n) => `${PROVIDERS}/${n}`)];
   const only = process.argv.slice(2);
-  const picked = only.length ? names.filter((n) => only.includes(n)) : names;
-  const problems = only.filter((n) => !names.includes(n)).map((n) => `${n}: unknown skill`);
+  const picked = only.length ? paths.filter((n) => only.includes(n)) : paths;
+  const problems = only.filter((n) => !paths.includes(n)).map((n) => `${n}: unknown skill`);
   problems.push(...picked.flatMap((n) => lintSkill(join(dir, n))));
   if (!only.length || only.includes(ROUTER)) problems.push(...lintPlaybooks(dir, names));
   for (const p of problems) console.log(`✗ ${p}`);

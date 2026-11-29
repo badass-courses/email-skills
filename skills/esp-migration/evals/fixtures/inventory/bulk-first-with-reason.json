@@ -3,7 +3,7 @@
   "telemetry": { "old_esp_events": true, "dmarc_rua": true },
   "old_providers": [{ "name": "postmark", "suppressions_exported": true, "export_source": "suppressions_dump", "export_complete": true }],
   "suppressions": { "normalized": true, "imported": true, "readback_verified": true },
-  "postshiba": { "production_approved": true, "clusters_ready": true, "webhook_routed": true },
+  "destination": { "send_ready": true, "events_routed": true },
   "domains": [{ "name": "news.example.org", "streams": ["bulk", "transactional"], "dmarc_policy": "quarantine" }],
   "order": { "first": "bulk", "reason": "Transactional mail is password resets on a path we cannot slice; bulk to the engaged cohort proves the integration first." },
   "callers": [{ "id": "newsletter-tool", "kind": "sender", "provider": "postmark", "status": "active", "disposition": "repoint" }],

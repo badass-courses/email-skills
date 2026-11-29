@@ -16,4 +16,4 @@ Use [source limits](references/sources.md), [measurement cautions](references/ep
 
 These tools do not authorize writes or sends; get approval of the exact action before changing live state.
 
-**Playbooks:** [Deliverability incident](../email-mode/playbooks/deliverability-incident.md), [ESP migration](../email-mode/playbooks/esp-migration.md), [Launch send](../email-mode/playbooks/launch-send.md), [Warmup](../email-mode/playbooks/warmup.md), [New sending domain](../email-mode/playbooks/new-sending-domain.md).
+**Playbooks:** [Deliverability incident](../email-mode/playbooks/deliverability-incident.md), [Move to a new ESP](../email-mode/playbooks/move-to-a-new-esp.md), [Launch send](../email-mode/playbooks/launch-send.md), [Warmup](../email-mode/playbooks/warmup.md), [New sending domain](../email-mode/playbooks/new-sending-domain.md).

@@ -22,6 +22,8 @@ Can't answer: placement, Gmail complaints (Gmail sends no per-message FBL to mos
 
 A hosted monitor that ingests ESP webhooks and watches blocklists and provider signals. Good for top reasons per provider, spike alerts and blocklist hits. It sees only what the ESP forwarded to it, and its "normal" bands are its own construction, not a receiver's rule. Bind it per project in the project's own runbook.
 
+If you use Tatami, see the [Tatami card](../../providers/tatami/SKILL.md).
+
 ## Gmail Postmaster Tools API v2
 
 Primary reference: Google, `domains.getComplianceStatus` and `domains.domainStats.query`, developers.google.com/workspace/gmail/postmaster/reference/rest/v2 (opened 2026-11-29). Tool shape cross-read from `optipub/gmail-postmaster-tools-mcp`.

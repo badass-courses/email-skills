@@ -17,7 +17,7 @@ Apply the suppressions inside the ESP at send time, not only in the exported seg
 
 `suppressionSource` must be `esp-suppression-api` or `full-suppression-export`. A **subscriber export** (the list of active contacts) is the wrong source: it leaves out the people who unsubscribed, bounced or complained, because they're no longer subscribers. Building suppressions from one silently re-mails them (email-marketing-bible switching runbook). `wave-plan.mjs` fails with `suppression-from-subscriber-export`.
 
-Moving suppressions into a new ESP is esp-to-postshiba-migration's job. This skill only checks that the send uses a real source.
+Moving suppressions into a new ESP is the [ESP migration card's job](../../esp-migration/SKILL.md). This skill only checks that the send uses a real source.
 
 ## Opt-in source
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Normalize suppression exports from old ESPs into one deduplicated list for PostShiba.
+// Normalize suppression exports from old ESPs into one deduplicated list.
 //
 // Harm guarded: mailing someone who unsubscribed, complained or hard-bounced at the old
 // provider. So the script refuses (exit 2, nothing on stdout) any file or row it cannot
@@ -7,22 +7,18 @@
 // partial list reach an import.
 //
 // Usage:
-//   node normalize-suppressions.mjs [--format records|postshiba] [--tenant-id ID] <file>...
+//   node normalize-suppressions.mjs [export-type:]<file>...
 //   A file may be prefixed with its export type: resend-suppressions:path/to/file.json
 //
-// stdout: JSONL. `records` (default) prints one normalized record per address.
-//         `postshiba` prints one request body per line for
-//         POST /api/v1/teams/:team_id/suppressions/import, grouped by reason, 10,000 per body.
+// stdout: JSONL, one normalized record per address.
 // stderr: one JSON summary with findings.
 // Exit:   0 clean, 1 warnings, 2 failures (stdout left empty).
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 
-// PostShiba's import reasons (https://www.postshiba.com/docs/api-reference/suppressions.md, read 2026-11-29).
 // Rank: which reason wins when one address appears in several exports. Ordered by the harm of
 // wrongly lifting the suppression later: a complaint or a withdrawn consent outranks a bounce.
 export const REASON_RANK = { spamreport: 4, unsubscribe: 3, bounce: 2, manual: 1 };
-export const IMPORT_BATCH_MAX = 10_000;
 
 export const EXPORT_TYPES = [
   "resend-suppressions",
@@ -245,20 +241,6 @@ export function mergeRows(rows) {
   return [...byAddr.values()].sort((a, b) => a.address.localeCompare(b.address));
 }
 
-// Merged records as PostShiba import bodies: one reason per body, at most 10,000 emails each.
-export function toPostshibaImport(records, tenantId) {
-  const bodies = [];
-  for (const reason of Object.keys(REASON_RANK)) {
-    const emails = records.filter((r) => r.reason === reason).map((r) => r.address);
-    for (let i = 0; i < emails.length; i += IMPORT_BATCH_MAX) {
-      const body = { emails: emails.slice(i, i + IMPORT_BATCH_MAX), reason };
-      if (tenantId) body.tenant_id = tenantId;
-      bodies.push(body);
-    }
-  }
-  return bodies;
-}
-
 // The whole pipeline over inputs already read: [{ label, text, format? }].
 export function normalize(inputs) {
   const findings = [], rows = [];
@@ -277,32 +259,21 @@ export function normalize(inputs) {
     findings.push(finding("warning", "no_unsubscribe_source", { detail: "No input carried unsubscribes. SES and suppression-only exports omit them; add the contact export or your own opt-out store." }));
   }
   const plus = records.filter((r) => /\+[^@]*@/.test(r.address)).length;
-  if (plus) findings.push(finding("warning", "plus_addresses", { count: plus, detail: "PostShiba matching strips plus tags, so each of these also suppresses its base mailbox." }));
+  if (plus) findings.push(finding("warning", "plus_addresses", { count: plus, detail: "Some destinations collapse plus tags. Check the destination's matching rules; the normalized address keeps its tag." }));
   const by_reason = Object.fromEntries(Object.keys(REASON_RANK).map((k) => [k, records.filter((r) => r.reason === k).length]));
   const exit = findings.some((f) => f.severity === "error") ? 2 : findings.length ? 1 : 0;
   return { records, findings, summary: { inputs: inputs.length, rows: rows.length, addresses: records.length, merged_duplicates: rows.length - records.length, by_reason }, exit };
 }
 
-export function parseArgs(argv) {
-  const opts = { format: "records", tenantId: null, files: [], help: false };
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === "--format") opts.format = argv[++i];
-    else if (a === "--tenant-id") opts.tenantId = argv[++i];
-    else if (a === "--help" || a === "-h") opts.help = true;
-    else opts.files.push(a);
-  }
-  return opts;
-}
-
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const opts = parseArgs(process.argv.slice(2));
-  if (opts.help || !opts.files.length || !["records", "postshiba"].includes(opts.format)) {
-    console.error("usage: normalize-suppressions.mjs [--format records|postshiba] [--tenant-id ID] [export-type:]<file>...");
+  const files = process.argv.slice(2);
+  const help = files.length === 1 && ["--help", "-h"].includes(files[0]);
+  if (help || !files.length || files.some((arg) => arg.startsWith("-"))) {
+    console.error("usage: normalize-suppressions.mjs [export-type:]<file>...");
     console.error(`export types: ${EXPORT_TYPES.join(", ")}`);
-    process.exit(opts.help ? 0 : 2);
+    process.exit(help ? 0 : 2);
   }
-  const inputs = opts.files.map((f) => {
+  const inputs = files.map((f) => {
     const m = f.match(/^([a-z-]+):(.+)$/);
     const forced = m && EXPORT_TYPES.includes(m[1]);
     const path = forced ? m[2] : f;
@@ -310,8 +281,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   });
   const res = normalize(inputs);
   if (res.exit < 2) {
-    const out = opts.format === "postshiba" ? toPostshibaImport(res.records, opts.tenantId) : res.records;
-    for (const line of out) process.stdout.write(JSON.stringify(line) + "\n");
+    for (const record of res.records) process.stdout.write(JSON.stringify(record) + "\n");
   }
   console.error(JSON.stringify({ ok: res.exit < 2, ...res.summary, findings: res.findings }, null, 2));
   process.exit(res.exit);
