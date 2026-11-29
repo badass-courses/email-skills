@@ -2,8 +2,8 @@
 
 | Person or org | Repo and pinned commit | Licence | Kind |
 | --- | --- | --- | --- |
-| Jesse Hanley and [PostShiba](https://www.postshiba.com/) | [`postshiba/postshiba-skills` @ `340d7f7`](https://github.com/postshiba/postshiba-skills/tree/340d7f7) | MIT; Copyright (c) 2026 PostShiba | Adapted text: provider facts from the docs and skill pack |
-| [Tatami](https://tatamimonitor.com/), by Jesse Hanley's Bento (Backpack Internet Pty. Ltd.) | Hosted service; no repo | None | Structure / idea, no copied text |
+| [PostShiba](https://www.postshiba.com/) | [`postshiba/postshiba-skills` @ `340d7f7`](https://github.com/postshiba/postshiba-skills/tree/340d7f7) | MIT; Copyright (c) 2026 PostShiba | Adapted text: provider facts from the docs and skill pack |
+| [Tatami](https://tatamimonitor.com/) (Backpack Internet Pty. Ltd. T/A Bento) | Hosted service; no repo | None | Structure / idea, no copied text |
 | Lauren Tan (poteto) | [`cursor/plugins` @ `4d5593e`](https://github.com/cursor/plugins/tree/4d5593e) (pstack) | MIT; Copyright (c) 2026 Lauren Tan | Structure / idea, no copied text |
 | 808enzo | [`808enzo/chappie` @ `4fd3e55`](https://github.com/808enzo/chappie/tree/4fd3e55) | MIT; Copyright (c) 2026 808enzo (https://github.com/808enzo) | Adapted method: acceptance vs placement and the Provider Response Index |
 | George Hartley | [`CosmoBlk/email-marketing-bible` @ `09467c2`](https://github.com/CosmoBlk/email-marketing-bible/tree/09467c2) | MIT; Copyright (c) 2026 George Hartley | Adapted text: send packet |

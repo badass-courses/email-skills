@@ -21,7 +21,7 @@ We use [PostShiba](https://www.postshiba.com/) for sending and [Tatami](https://
 
 ## Credits
 
-Thanks to Jesse Hanley and PostShiba for the sending service, agent skills and docs behind the PostShiba cards, and to Jesse and Bento for Tatami. Thanks to Lauren Tan (poteto), whose pstack inspired the layout. The methods and checklists are adapted from 808enzo's chappie and George Hartley's email-marketing-bible. See [ATTRIBUTION.md](ATTRIBUTION.md) for sources and licences.
+Thanks to Lauren Tan (poteto), whose pstack inspired the layout. The methods and checklists are adapted from 808enzo's chappie and George Hartley's email-marketing-bible. [ATTRIBUTION.md](ATTRIBUTION.md) lists every source and licence.
 
 ## Install
 

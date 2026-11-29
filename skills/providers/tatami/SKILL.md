@@ -4,7 +4,7 @@ description: Interpret Tatami delivery events, blocklist alerts and reputation s
 disable-model-invocation: true
 ---
 
-# Tatami, by Jesse Hanley's Bento
+# Tatami
 
 [Tatami website](https://tatamimonitor.com/)
 
